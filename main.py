@@ -16,7 +16,7 @@ def open_file(filename):
         FILE_LOCATION = "c:/gameservers/"
         os.startfile(FILE_LOCATION+filename+".bat")
     else:
-        USER_NAME= os.environ.get('USER')
+        USER_NAME = os.environ.get('USER')
         FILE_LOCATION = "/home/"+USER_NAME+"/gameservers/"        
         subprocess.Popen(["konsole", "-e", "bash", FILE_LOCATION+filename+".sh"])
 
@@ -37,7 +37,7 @@ async def on_ready():
 
 @client.command()
 async def listservers(ctx):
-     await ctx.send("The currently available servers are: StarRupture and Enshrouded")
+     await ctx.send("The currently available servers are: StarRupture, Runescape and Enshrouded")
 
 @client.command()
 @commands.has_role(1319646693838557264)
@@ -48,6 +48,10 @@ async def startserver(ctx, server):
     else:
         if(server.lower() == 'moria'):
             open_file(r"moria/startMoriaServer")
+            await ctx.send(server + " server started.")
+            return
+        if(server.lower() == 'runescape'):
+            open_file(r"runscapedragonwilds/startRunscapeServer")
             await ctx.send(server + " server started.")
             return
         if(server.lower() == 'valheim'):
