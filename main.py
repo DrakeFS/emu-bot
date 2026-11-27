@@ -51,7 +51,7 @@ async def startserver(ctx, server):
             await ctx.send(server + " server started.")
             return
         if(server.lower() == 'runescape'):
-            open_file(r"runscapedragonwilds/startRunscapeServer")
+            open_file(r"runescapedragonwilds/StartRunscapeServer")
             await ctx.send(server + " server started.")
             return
         if(server.lower() == 'valheim'):
