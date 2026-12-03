@@ -48,16 +48,24 @@ SERVERS = {
     ),
 }
 
-
 def open_file(filename):
+    clean_name = filename.lstrip('/\\')
+
     if sys.platform == 'win32':
-        file_location = 'c:/gameservers/'
-        os.startfile(file_location + filename + '.bat')
+        file_location = os.path.join('c:/gameservers', clean_name + '.bat')
+        os.startfile(file_location)
     else:
         file_location = os.path.join(
-            os.path.expanduser('~'), 'gameservers', filename + '.sh'
+            os.path.expanduser('~'), 'gameservers', clean_name + '.sh'
         )
-        subprocess.Popen(['konsole', '-e', 'bash', file_location])
+        script_dir = os.path.dirname(file_location)
+
+        if not os.path.isfile(file_location):
+            raise FileNotFoundError(f'Script not found: {file_location}')
+
+        subprocess.Popen(
+            ['konsole','--hold', '-e', 'bash', '-lx', file_location], cwd=script_dir
+        )
 
 
 def check_server_status(server_key):
