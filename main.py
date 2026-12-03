@@ -3,6 +3,7 @@ import sys
 import subprocess
 import discord
 import psutil
+import time
 from discord.ext import commands
 
 intents = discord.Intents.default()
@@ -10,6 +11,8 @@ intents.members = True
 intents.message_content = True
 
 client = commands.Bot(command_prefix='!', intents=intents)
+timeout = 120
+start_time = time.monotonic()
 
 def open_file(filename):
     if sys.platform == "win32":
@@ -21,14 +24,16 @@ def open_file(filename):
         subprocess.Popen(["konsole", "-e", "bash", FILE_LOCATION+filename+".sh"])
 
 def check_server_status(server_name):
-    for process in psutil.process_iter(attrs=['pid','name']):
+    for process in psutil.process_iter(attrs=['name']):
         if(server_name.lower() in (process.info['name']).lower()):
-        # if(process.info['name'] == server_name):
             return True
         if(server_name.lower() == 'palworld'):
             if('palserver' in (process.info['name']).lower()):
                 return True
     return False
+def has_server_started(server_name):
+    while not check_server_status(server_name) and (time.monotonic() - start_time < timeout):
+        time.sleep(2)
 
 @client.event
 async def on_ready():
@@ -48,27 +53,31 @@ async def startserver(ctx, server):
     else:
         if(server.lower() == 'moria'):
             open_file(r"moria/startMoriaServer")
-            await ctx.send(server + " server started.")
+            await ctx.send(server + " server is starting.")
             return
         if(server.lower() == 'runescape'):
             open_file(r"runescapedragonwilds/StartRunescapeServer")
-            await ctx.send(server + " server started.")
+            await ctx.send(server + " server is starting.")
             return
         if(server.lower() == 'valheim'):
             open_file(r"valheim/StartValheimServer")
-            await ctx.send(server + " server started.")
+            await ctx.send(server + " server is starting.")
             return
         if(server.lower() == 'enshrouded'):
             open_file(r"enshrouded/StartEnshroudedServer")
-            await ctx.send(server + " server started.")
+            await ctx.send(server + " server is starting.")
             return
         if(server.lower() == 'palworld'):
             open_file(r"palworld/StartPalworldServer")
-            await ctx.send(server + " server started.")
+            await ctx.send(server + " server is starting.")
             return
         if(server.lower() == 'starrupture'):
             open_file(r"starrupture/StartStarRuptureServer")
-            await ctx.send(server + " server started.")
+            await ctx.send(server + " server is starting.")
+            if has_server_started(server):
+                await ctx.send(server + " server has started")
+            else:
+                await ctx.send(server + " server has timed out")
             return
         else:
             await ctx.send(server + " is not an option on !listservers.")
@@ -80,7 +89,7 @@ async def closeserver(ctx, server):
     if check_server_status(server):
         if(server.lower() == 'enshrouded'):
             open_file(r"enshrouded/CloseEnshroudedServer")
-            await ctx.send(server + " server closed.")
+            await ctx.send(server + " server is closing.")
             return
         else:
             await ctx.send(server + " is not an option on !listservers.")
